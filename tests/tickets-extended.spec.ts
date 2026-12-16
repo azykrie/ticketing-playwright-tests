@@ -140,6 +140,7 @@ test.describe('Tickets — extended', () => {
       name: 'evil.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ'),
     });
     await expect(page.getByText('evil.exe')).toBeVisible();
+    await page.waitForTimeout(2500);
     await page.getByRole('button', { name: 'Submit Ticket' }).click();
     await page.keyboard.press('Escape');
     await ticketsPage.search(t.title);
@@ -182,7 +183,9 @@ test.describe('Tickets — extended', () => {
     await ticketsPage.openTicket(t.title);
     await page.getByPlaceholder('Write your reply...').fill('Agent handling this.');
     await page.getByRole('button', { name: 'Send Reply' }).click();
-    await expect(page.getByText('In Progress').first()).toBeVisible();
+    await expect(page.getByText('Agent handling this.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/in progress/i).first()).toBeVisible();
   });
 
   test('TC-TKT-17 admin can delete a ticket; regular user has no Delete menu', async ({ page, registeredUser, ticketsPage }) => {
