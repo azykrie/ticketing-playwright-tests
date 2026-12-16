@@ -58,10 +58,10 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.locator('#name')).toBeVisible();
-    await page.locator('#name').fill(u.name);
-    await page.locator('#email').fill(u.email);
-    await page.locator('#password').fill(u.password);
+    await expect(page.getByLabel('Name', { exact: true }).first()).toBeVisible();
+    await page.getByLabel('Name', { exact: true }).first().fill(u.name);
+    await page.getByLabel('Email', { exact: true }).first().fill(u.email);
+    await page.getByLabel('Password', { exact: true }).first().fill(u.password);
     await page.locator('select').nth(1).selectOption('agent');
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
@@ -77,10 +77,10 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.locator('#name')).toBeVisible();
-    await page.locator('#name').fill(u.name);
-    await page.locator('#email').fill(u.email);
-    await page.locator('#password').fill(u.password);
+    await expect(page.getByLabel('Name', { exact: true }).first()).toBeVisible();
+    await page.getByLabel('Name', { exact: true }).first().fill(u.name);
+    await page.getByLabel('Email', { exact: true }).first().fill(u.email);
+    await page.getByLabel('Password', { exact: true }).first().fill(u.password);
     await page.locator('select').nth(1).selectOption('user');
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
@@ -107,10 +107,10 @@ test.describe('Admin — users', () => {
   test('TC-USR-03 creating a user with duplicate email is rejected', async ({ page }) => {
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.locator('#name')).toBeVisible();
-    await page.locator('#name').fill('Duplicate Admin');
-    await page.locator('#email').fill(ADMIN.email);
-    await page.locator('#password').fill('Playwright#2026');
+    await expect(page.getByLabel('Name', { exact: true }).first()).toBeVisible();
+    await page.getByLabel('Name', { exact: true }).first().fill('Duplicate Admin');
+    await page.getByLabel('Email', { exact: true }).first().fill(ADMIN.email);
+    await page.getByLabel('Password', { exact: true }).first().fill('Playwright#2026');
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await expect(page.getByText(/email has already been taken/i)).toBeVisible();
   });
