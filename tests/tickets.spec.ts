@@ -38,7 +38,7 @@ test.describe('Tickets', () => {
     await ticketsPage.goto();
     await page.getByRole('button', { name: /New Ticket/ }).click();
     await expect(page.getByText('Create ticket')).toBeVisible();
-    await page.getByPlaceholder('Explain the problem in detail...').fill('Description without a title.');
+    await page.getByPlaceholder('Explain the problem in detail...').first().fill('Description without a title.');
     await page.getByRole('button', { name: 'Submit Ticket' }).click();
     // Modal stays open and a validation error is shown.
     await expect(page.getByText('Create ticket')).toBeVisible();
@@ -55,7 +55,8 @@ test.describe('Tickets', () => {
     await ticketsPage.goto();
     await ticketsPage.createTicket(ticket.title, ticket.description);
     await page.getByText(ticket.title).click();
-    await expect(page.getByRole('heading', { name: ticket.title })).toBeVisible();
+    await expect(page).toHaveURL(/\/tickets\/\d+/);
+    await expect(page.getByText(ticket.title).first()).toBeVisible();
     await expect(page.getByText(ticket.description)).toBeVisible();
     await expect(page.getByPlaceholder('Write your reply...')).toBeVisible();
   });

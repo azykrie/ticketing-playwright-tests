@@ -15,10 +15,10 @@ export class TicketsPage {
   ) {
     await this.page.getByRole('button', { name: /New Ticket/ }).click();
     await expect(this.page.getByText('Create ticket')).toBeVisible();
-    await this.page.getByPlaceholder('Short summary of the problem').fill(title);
+    await this.page.getByPlaceholder('Short summary of the problem').first().fill(title);
     if (opts.priority) {
       await this.page
-        .getByRole('combobox', { name: 'Priority', exact: true })
+        .getByRole('combobox', { name: 'Priority', exact: true }).first()
         .selectOption(opts.priority);
     }
     if (opts.file) {
@@ -26,14 +26,14 @@ export class TicketsPage {
     }
     // Category select: free Flux renders a native <select>, Flux Pro a custom
     // listbox. Support both — try selectOption first, fall back to clicking.
-    const category = this.page.getByRole('combobox', { name: 'Category', exact: true });
+    const category = this.page.getByRole('combobox', { name: 'Category', exact: true }).first();
     try {
       await category.selectOption({ index: 1 }, { timeout: 3_000 });
     } catch {
       await category.click();
       await this.page.getByRole('option').nth(1).click();
     }
-    await this.page.getByPlaceholder('Explain the problem in detail...').fill(description);
+    await this.page.getByPlaceholder('Explain the problem in detail...').first().fill(description);
     await this.page.getByRole('button', { name: 'Submit Ticket' }).click();
     // .first(): the app layout renders <flux:toast /> twice, so every toast is
     // duplicated in the DOM — a real app bug tracked by TC-BUG-01.
@@ -43,7 +43,8 @@ export class TicketsPage {
   async openTicket(title: string) {
     await this.search(title);
     await this.page.getByRole('row').filter({ hasText: title }).first().getByRole('link').first().click();
-    await expect(this.page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(this.page).toHaveURL(/\/tickets\/\d+/);
+    await expect(this.page.getByText(title).first()).toBeVisible();
   }
 
   async search(term: string) {

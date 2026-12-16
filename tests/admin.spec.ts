@@ -14,21 +14,21 @@ test.describe('Admin — categories', () => {
     const renamed = `${name} Renamed`;
     await page.goto('/categories');
     await page.getByRole('button', { name: /Add Category/ }).click();
-    await page.getByPlaceholder('Category name').fill(name);
+    await page.locator('input[placeholder="Category name"]:visible').fill(name);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('Category created successfully!').first()).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
 
     await openRowMenu(page, name);
     await clickMenuItem(page, 'Edit');
-    await page.getByPlaceholder('Category name').fill(renamed);
+    await page.locator('input[placeholder="Category name"]:visible').fill(renamed);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Category updated successfully!').first()).toBeVisible();
 
     await openRowMenu(page, renamed);
     await clickMenuItem(page, 'Delete');
     await expect(page.getByText('Delete category?')).toBeVisible();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.locator('button:visible').filter({ hasText: /^Delete$/ }).click();
     await expect(page.getByText('Category deleted successfully!').first()).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: renamed })).toHaveCount(0);
   });
@@ -36,7 +36,7 @@ test.describe('Admin — categories', () => {
   test('TC-CAT-02 duplicate category name is rejected', async ({ page }) => {
     await page.goto('/categories');
     await page.getByRole('button', { name: /Add Category/ }).click();
-    await page.getByPlaceholder('Category name').fill('Technical');
+    await page.locator('input[placeholder="Category name"]:visible').fill('Technical');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText(/name has already been taken/i)).toBeVisible();
   });
@@ -58,10 +58,10 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await page.getByLabel('Name', { exact: true }).fill(u.name);
-    await page.getByLabel('Email', { exact: true }).fill(u.email);
-    await page.getByLabel('Password', { exact: true }).fill(u.password);
-    await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('agent');
+    await page.locator('#name').fill(u.name);
+    await page.locator('#email').fill(u.email);
+    await page.locator('#password').fill(u.password);
+    await page.locator('select:visible').filter({ has: page.locator('option[value="agent"]') }).last().selectOption('agent');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
     await page.getByPlaceholder('Search name or email...').fill(u.email);
@@ -75,10 +75,10 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await page.getByLabel('Name', { exact: true }).fill(u.name);
-    await page.getByLabel('Email', { exact: true }).fill(u.email);
-    await page.getByLabel('Password', { exact: true }).fill(u.password);
-    await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('user');
+    await page.locator('#name').fill(u.name);
+    await page.locator('#email').fill(u.email);
+    await page.locator('#password').fill(u.password);
+    await page.locator('select:visible').filter({ has: page.locator('option[value="agent"]') }).last().selectOption('user');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
 
@@ -86,7 +86,7 @@ test.describe('Admin — users', () => {
     await page.waitForLoadState('networkidle');
     await openRowMenu(page, u.email);
     await clickMenuItem(page, 'Edit');
-    await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('agent');
+    await page.locator('select:visible').filter({ has: page.locator('option[value="agent"]') }).last().selectOption('agent');
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('User updated successfully!').first()).toBeVisible();
 
@@ -95,16 +95,16 @@ test.describe('Admin — users', () => {
     await openRowMenu(page, u.email);
     await clickMenuItem(page, 'Delete');
     await expect(page.getByText('Delete user?')).toBeVisible();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.locator('button:visible').filter({ hasText: /^Delete$/ }).click();
     await expect(page.getByText('User deleted successfully!').first()).toBeVisible();
   });
 
   test('TC-USR-03 creating a user with duplicate email is rejected', async ({ page }) => {
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Duplicate Admin');
-    await page.getByLabel('Email', { exact: true }).fill(ADMIN.email);
-    await page.getByLabel('Password', { exact: true }).fill('Playwright#2026');
+    await page.locator('#name').fill('Duplicate Admin');
+    await page.locator('#email').fill(ADMIN.email);
+    await page.locator('#password').fill('Playwright#2026');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText(/email has already been taken/i)).toBeVisible();
   });
