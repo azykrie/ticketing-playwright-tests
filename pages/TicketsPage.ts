@@ -54,7 +54,7 @@ export class TicketsPage {
   }
 
   async expectTicketVisible(title: string) {
-    await expect(this.page.getByText(title)).toBeVisible();
+    await expect(this.page.getByRole('row').filter({ hasText: title }).first()).toBeVisible();
   }
 
   async expectTicketHidden(title: string) {

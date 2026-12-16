@@ -54,7 +54,7 @@ test.describe('Tickets', () => {
     const ticket = uniqueTicket();
     await ticketsPage.goto();
     await ticketsPage.createTicket(ticket.title, ticket.description);
-    await page.getByText(ticket.title).click();
+    await ticketsPage.openTicket(ticket.title);
     await expect(page).toHaveURL(/\/tickets\/\d+/);
     await expect(page.getByText(ticket.title).first()).toBeVisible();
     await expect(page.getByText(ticket.description)).toBeVisible();

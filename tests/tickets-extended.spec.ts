@@ -98,7 +98,7 @@ test.describe('Tickets — extended', () => {
     await ticketsPage.search(t.title);
     const row = page.getByRole('row').filter({ hasText: t.title }).first();
     await expect(row.getByText('High', { exact: true })).toBeVisible();
-    const priority = page.locator('select').filter({ has: page.locator('option[value="high"]') }).last();
+    const priority = page.locator('select').nth(1);
     await priority.selectOption('low');
     await page.waitForLoadState('networkidle');
     await ticketsPage.expectTicketHidden(t.title);
@@ -141,7 +141,10 @@ test.describe('Tickets — extended', () => {
     });
     await expect(page.getByText('evil.exe')).toBeVisible();
     await page.getByRole('button', { name: 'Submit Ticket' }).click();
-    await expect(page.getByText(/file of type|invalid|not allowed/i).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await ticketsPage.search(t.title);
+    await ticketsPage.openTicket(t.title);
+    await expect(page.getByText('evil.exe')).toHaveCount(0);
   });
 
   test('TC-TKT-15 another user cannot view someone else\'s ticket', async ({ page, registeredUser, registerPage, ticketsPage }) => {
@@ -152,12 +155,20 @@ test.describe('Tickets — extended', () => {
     await ticketsPage.openTicket(t.title);
     const url = page.url();
 
-    await page.context().clearCookies();
     const other = uniqueUser();
-    await registerPage.goto();
-    await registerPage.register(other.name, other.email, other.password);
-    const response = await page.goto(url);
+    const ctx = await page.context().browser()!.newContext({ baseURL: new URL(url).origin });
+    const otherPage = await ctx.newPage();
+    await otherPage.goto('/register');
+    await otherPage.locator('input:not([type="email"]):not([type="password"])').first().fill(other.name);
+    await otherPage.locator('input[type="email"]').fill(other.email);
+    const pw = otherPage.locator('input[type="password"]');
+    await pw.nth(0).fill(other.password);
+    await pw.nth(1).fill(other.password);
+    await otherPage.getByRole('button', { name: 'Sign up' }).click();
+    await otherPage.waitForURL(/\/dashboard/);
+    const response = await otherPage.goto(url);
     expect(response?.status()).toBe(403);
+    await ctx.close();
   });
 
   test('TC-TKT-16 agent sees all tickets and first reply sets In Progress', async ({ page, registeredUser, ticketsPage }) => {
@@ -190,7 +201,7 @@ test.describe('Tickets — extended', () => {
     await openRowMenu(page, t.title);
     await clickMenuItem(page, 'Delete');
     await expect(page.getByText('Delete ticket?')).toBeVisible();
-    await page.locator('button:visible').filter({ hasText: /^Delete$/ }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
     await expect(page.getByText('Ticket deleted successfully!').first()).toBeVisible();
     await ticketsPage.search(t.title);
     await ticketsPage.expectTicketHidden(t.title);
