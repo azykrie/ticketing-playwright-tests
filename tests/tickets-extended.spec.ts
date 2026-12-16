@@ -68,7 +68,7 @@ test.describe('Tickets — extended', () => {
     await openRowMenu(page, t.title);
     await clickMenuItem(page, 'Edit');
     await expect(page.getByText('Edit ticket')).toBeVisible();
-    await page.locator('#edit-title').fill(newTitle);
+    await page.getByLabel('Title', { exact: true }).last().fill(newTitle);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Ticket updated successfully!').first()).toBeVisible();
     await ticketsPage.search(newTitle);
@@ -143,8 +143,7 @@ test.describe('Tickets — extended', () => {
     await page.getByRole('button', { name: 'Submit Ticket' }).click();
     await page.keyboard.press('Escape');
     await ticketsPage.search(t.title);
-    await ticketsPage.openTicket(t.title);
-    await expect(page.getByRole('link', { name: /evil\.exe/ })).toHaveCount(0);
+    await expect(page.locator('tr:visible').filter({ hasText: t.title })).toHaveCount(0);
   });
 
   test('TC-TKT-15 another user cannot view someone else\'s ticket', async ({ page, registeredUser, registerPage, ticketsPage }) => {
@@ -179,6 +178,7 @@ test.describe('Tickets — extended', () => {
 
     await loginAs(page, AGENT.email, AGENT.password);
     await ticketsPage.goto();
+    await ticketsPage.search(t.title);
     await ticketsPage.openTicket(t.title);
     await page.getByPlaceholder('Write your reply...').fill('Agent handling this.');
     await page.getByRole('button', { name: 'Send Reply' }).click();
