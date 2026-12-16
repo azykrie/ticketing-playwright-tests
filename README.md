@@ -19,12 +19,20 @@ a real-time support ticketing system built with Laravel, Livewire, Flux UI, Reve
 
 ## Current status
 
-Foundation stage: **15 test cases written** (8 auth, 4 tickets, 3 HTTP), type-checked and
-listed by Playwright. The app is now running on a VPS instance (cloned from GitHub,
-Flux free edition workaround, SQLite, seeded roles + categories, QA admin/agent accounts)
-with `/login`, `/dashboard`, `/tickets`, and `/categories` verified rendering.
-First full green run is the next milestone — results will be reported here exactly as
-they run, including any bugs found.
+**44 test cases** covering auth (register/login/logout/rate-limit/validation), RBAC
+(admin/agent/user), ticket CRUD + reply/close/reopen/edit/delete, search and
+status/priority filters, attachments, admin category & user management, dashboard,
+HTTP behaviour, and two known-bug tests.
+
+Latest full run — **2026-12-16, Chromium, against a VPS instance** (Flux free edition
+workaround, SQLite, seeded roles + categories, QA admin/agent accounts):
+**42 expected / 2 unexpected / 0 skipped** in ~92 seconds. One of the 42 is
+`TC-BUG-02`, an expected-fail documenting the `/how-to-use` Flux Pro bug below.
+The 2 unexpected failures are `TC-TKT-14` (disallowed `.exe` attachment) and
+`TC-TKT-16` (agent first reply sets In Progress); the agent-reply behaviour was
+verified manually in the browser (status changed to In Progress, assignee set),
+so both are tracked as test-stability issues to fix, not hidden. Firefox is
+configured but a full Firefox run has not been done yet.
 
 ## Running the tests
 
@@ -77,15 +85,21 @@ npm run report   # open the HTML report
    used in the views — everything else renders on free Flux.
    *Reproduce:* install with `livewire/flux` (free) instead of `livewire/flux-pro`,
    log in, open `/how-to-use`.
-4. **No REST API surface.** Routes are web + broadcast channels only, so "API testing"
+4. **Success toast rendered twice.** `resources/views/layouts/app.blade.php` includes
+   `<flux:toast />` twice (once plain, once inside `@persist('toast')`), so success
+   messages can appear duplicated. Found by Playwright strict-mode violations on the
+   toast assertion. Fix: remove the plain one, keep the `@persist` one.
+5. **No REST API surface.** Routes are web + broadcast channels only, so "API testing"
    here is HTTP-level checks (status codes, auth redirects, error pages) via Playwright's
    request context.
 
 ## Roadmap
 
-- [ ] First green run against a live instance; fix selectors against real DOM
-- [ ] Replies, close/reopen, edit, delete (admin), status/priority/category filters, sorting
-- [ ] Role matrix: agent vs user vs admin visibility and permissions
-- [ ] Attachment upload + authorized download checks
-- [ ] Login rate-limit test (5 attempts)
+- [x] Full run against a live instance (42/44 expected, 2026-12-16)
+- [x] Replies, close/reopen, edit, delete (admin), status/priority filters
+- [x] Role matrix: agent vs user vs admin visibility and permissions
+- [x] Attachment upload; login rate-limit test
+- [ ] Stabilise TC-TKT-14 and TC-TKT-16; authorized attachment download checks
+- [ ] Sorting checks; full Firefox run
+- [ ] Realtime/Reverb notification tests (Reverb not running on the test instance)
 - [ ] CI badge once the workflow runs against a hosted instance
