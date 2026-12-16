@@ -50,6 +50,7 @@ export class TicketsPage {
   async search(term: string) {
     await this.page.getByPlaceholder('Search title or code...').fill(term);
     // Livewire search is debounced (300ms); wait for the network to settle.
+    await this.page.waitForTimeout(800);
     await this.page.waitForLoadState('networkidle');
   }
 

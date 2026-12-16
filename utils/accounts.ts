@@ -21,7 +21,7 @@ export async function loginAs(page: Page, email: string, password: string) {
 
 /** Open the row action menu (ellipsis) for the table row containing `text`. */
 export async function openRowMenu(page: Page, text: string) {
-  const row = page.getByRole('row').filter({ hasText: text }).first();
+  const row = page.locator('tr:visible').filter({ hasText: text }).first();
   await row.getByRole('button').last().click();
 }
 

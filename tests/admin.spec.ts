@@ -58,7 +58,7 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.getByText('Add user')).toBeVisible();
+    await expect(page.locator('#name')).toBeVisible();
     await page.locator('#name').fill(u.name);
     await page.locator('#email').fill(u.email);
     await page.locator('#password').fill(u.password);
@@ -66,6 +66,7 @@ test.describe('Admin — users', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
     await page.getByPlaceholder('Search name or email...').fill(u.email);
+    await page.waitForTimeout(800);
     await page.waitForLoadState('networkidle');
     const row = page.getByRole('row').filter({ hasText: u.email }).first();
     await expect(page.locator('tr:visible').filter({ hasText: u.email }).first()).toBeVisible();
@@ -76,7 +77,7 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.getByText('Add user')).toBeVisible();
+    await expect(page.locator('#name')).toBeVisible();
     await page.locator('#name').fill(u.name);
     await page.locator('#email').fill(u.email);
     await page.locator('#password').fill(u.password);
@@ -85,6 +86,7 @@ test.describe('Admin — users', () => {
     await expect(page.getByText('User created successfully!').first()).toBeVisible();
 
     await page.getByPlaceholder('Search name or email...').fill(u.email);
+    await page.waitForTimeout(800);
     await page.waitForLoadState('networkidle');
     await openRowMenu(page, u.email);
     await clickMenuItem(page, 'Edit');
@@ -93,6 +95,7 @@ test.describe('Admin — users', () => {
     await expect(page.getByText('User updated successfully!').first()).toBeVisible();
 
     await page.getByPlaceholder('Search name or email...').fill(u.email);
+    await page.waitForTimeout(800);
     await page.waitForLoadState('networkidle');
     await openRowMenu(page, u.email);
     await clickMenuItem(page, 'Delete');
@@ -104,7 +107,7 @@ test.describe('Admin — users', () => {
   test('TC-USR-03 creating a user with duplicate email is rejected', async ({ page }) => {
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
-    await expect(page.getByText('Add user')).toBeVisible();
+    await expect(page.locator('#name')).toBeVisible();
     await page.locator('#name').fill('Duplicate Admin');
     await page.locator('#email').fill(ADMIN.email);
     await page.locator('#password').fill('Playwright#2026');
