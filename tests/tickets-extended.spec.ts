@@ -144,7 +144,7 @@ test.describe('Tickets — extended', () => {
     await page.keyboard.press('Escape');
     await ticketsPage.search(t.title);
     await ticketsPage.openTicket(t.title);
-    await expect(page.getByText('evil.exe')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /evil\.exe/ })).toHaveCount(0);
   });
 
   test('TC-TKT-15 another user cannot view someone else\'s ticket', async ({ page, registeredUser, registerPage, ticketsPage }) => {

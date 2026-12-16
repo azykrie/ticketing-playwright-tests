@@ -58,6 +58,7 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
+    await expect(page.getByText('Add user')).toBeVisible();
     await page.locator('#name').fill(u.name);
     await page.locator('#email').fill(u.email);
     await page.locator('#password').fill(u.password);
@@ -67,7 +68,7 @@ test.describe('Admin — users', () => {
     await page.getByPlaceholder('Search name or email...').fill(u.email);
     await page.waitForLoadState('networkidle');
     const row = page.getByRole('row').filter({ hasText: u.email }).first();
-    await expect(row).toBeAttached();
+    await expect(page.locator('tr:visible').filter({ hasText: u.email }).first()).toBeVisible();
     await expect(row.getByText('Agent', { exact: true })).toBeVisible();
   });
 
@@ -75,6 +76,7 @@ test.describe('Admin — users', () => {
     const u = uniqueUser();
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
+    await expect(page.getByText('Add user')).toBeVisible();
     await page.locator('#name').fill(u.name);
     await page.locator('#email').fill(u.email);
     await page.locator('#password').fill(u.password);
@@ -102,6 +104,7 @@ test.describe('Admin — users', () => {
   test('TC-USR-03 creating a user with duplicate email is rejected', async ({ page }) => {
     await page.goto('/users');
     await page.getByRole('button', { name: /Add User/ }).click();
+    await expect(page.getByText('Add user')).toBeVisible();
     await page.locator('#name').fill('Duplicate Admin');
     await page.locator('#email').fill(ADMIN.email);
     await page.locator('#password').fill('Playwright#2026');

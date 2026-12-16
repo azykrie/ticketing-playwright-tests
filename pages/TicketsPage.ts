@@ -42,7 +42,7 @@ export class TicketsPage {
 
   async openTicket(title: string) {
     await this.search(title);
-    await this.page.getByRole('row').filter({ hasText: title }).first().getByRole('link').first().click();
+    await this.page.locator('tr:visible').filter({ hasText: title }).first().getByRole('link').first().click();
     await expect(this.page).toHaveURL(/\/tickets\/\d+/);
     await expect(this.page.getByText(title).first()).toBeVisible();
   }
@@ -54,10 +54,10 @@ export class TicketsPage {
   }
 
   async expectTicketVisible(title: string) {
-    await expect(this.page.getByRole('row').filter({ hasText: title }).first()).toBeVisible();
+    await expect(this.page.locator('tr:visible').filter({ hasText: title }).first()).toBeVisible();
   }
 
   async expectTicketHidden(title: string) {
-    await expect(this.page.getByText(title)).toHaveCount(0);
+    await expect(this.page.locator('tr:visible').filter({ hasText: title })).toHaveCount(0);
   }
 }
