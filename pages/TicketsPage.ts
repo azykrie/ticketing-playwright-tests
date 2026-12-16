@@ -12,9 +12,15 @@ export class TicketsPage {
     await this.page.getByRole('button', { name: /New Ticket/ }).click();
     await expect(this.page.getByText('Create ticket')).toBeVisible();
     await this.page.getByPlaceholder('Short summary of the problem').fill(title);
-    // Category is a Flux custom select: open it and pick the first real option.
-    await this.page.getByText('Choose category...').click();
-    await this.page.getByRole('option').first().click();
+    // Category select: free Flux renders a native <select>, Flux Pro a custom
+    // listbox. Support both — try selectOption first, fall back to clicking.
+    const category = this.page.getByRole('combobox', { name: 'Category', exact: true });
+    try {
+      await category.selectOption({ index: 1 }, { timeout: 3_000 });
+    } catch {
+      await category.click();
+      await this.page.getByRole('option').nth(1).click();
+    }
     await this.page.getByPlaceholder('Explain the problem in detail...').fill(description);
     await this.page.getByRole('button', { name: 'Submit Ticket' }).click();
     await expect(this.page.getByText('Ticket created successfully!')).toBeVisible();
